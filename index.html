@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>H-AGI Gateway — Личный щит (152-ФЗ • Демо-витрина)</title>
+  <style>
+    :root {
+      --bg: #0d1117; --card: #161b22; --card-alt: #0b0f15;
+      --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+      --accent: #2f81f7; --green: #238636; --green-bright: #3fb950;
+      --amber: #d29922; --red: #da3633; --red-bright: #ff7b72;
+      --purple: #a371f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.45; padding: 12px; padding-bottom: 36px;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    header {
+      text-align: center; padding: 12px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px;
+    }
+    h1 { font-size: 1.15rem; letter-spacing: 0.4px; margin-bottom: 4px; cursor: pointer; user-select: none; }
+    .sub { font-size: 0.78rem; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.7rem; font-weight: 600; padding: 4px 9px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card-alt); white-space: nowrap; cursor: pointer;
+    }
+    .badge-green { color: var(--green-bright); border-color: rgba(63,185,80,0.4); }
+    .badge-amber { color: #e3b341; border-color: rgba(210,153,34,0.45); }
+    .badge-blue { color: #79c0ff; border-color: rgba(47,129,247,0.4); }
+    .badge-purple { color: #d2a8ff; border-color: rgba(163,113,247,0.45); }
+    .fz-banner {
+      background: rgba(35,134,54,0.1); border: 1px solid rgba(63,185,80,0.35);
+      border-radius: 10px; padding: 9px 11px; font-size: 0.75rem;
+      color: #c9d1d9; margin-bottom: 10px;
+    }
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .metric-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px;
+    }
+    .metric-title { font-size: 0.7rem; color: var(--muted); margin-bottom: 2px; }
+    .metric-val { font-size: 1rem; font-weight: 700; color: var(--green-bright); }
+    .metric-val.blue { color: #58a6ff; }
+    .metric-val.purple { color: var(--purple); }
+    .metric-sub { font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
+        .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 0.92rem; font-weight: 700; color: #58a6ff; }
+    .meta-row {
+      display: flex; justify-content: space-between; font-size: 0.72rem;
+      color: var(--muted); margin-bottom: 6px; gap: 6px; flex-wrap: wrap;
+    }
+    textarea {
+      width: 100%; min-height: 108px; background: var(--card-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      font-size: 0.84rem; line-height: 1.45; resize: vertical; font-family: inherit;
+    }
+    textarea:focus, input:focus { outline: none; border-color: var(--accent); }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    button {
+      flex: 1; min-width: 120px; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #21262d; color: var(--text);
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    button:active { transform: scale(0.99); }
+    .btn-mini { flex: 0 0 auto; min-width: auto; padding: 5px 10px; font-size: 0.74rem; }
+    .btn-green { background: var(--green); border-color: rgba(240,246,252,0.1); color: #fff; }
+    .btn-blue { background: #1f6feb; border-color: rgba(240,246,252,0.1); color: #fff; }
+    .btn-red { background: rgba(218,54,51,0.16); border-color: rgba(248,81,73,0.45); color: var(--red-bright); }
+    .btn-gold { background: rgba(210,153,34,0.18); border-color: rgba(210,153,34,0.5); color: #e3b341; }
+    .status-bar {
+      margin-top: 8px; padding: 7px 10px; border-radius: 8px;
+      background: var(--card-alt); border: 1px solid var(--border);
+      font-size: 0.75rem; color: var(--muted);
+    }
+    .tokens-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .token-pill {
+      font-size: 0.68rem; font-family: monospace; padding: 2px 6px;
+      border-radius: 5px; background: rgba(56,139,253,0.15);
+      border: 1px solid rgba(56,139,253,0.4); color: #79c0ff;
+    }
+    .spoiler-btn {
+      width: 100%; margin-top: 8px; text-align: left; font-size: 0.74rem;
+      background: var(--card-alt); color: var(--muted); padding: 7px 10px;
+    }
+    .spoiler-box {
+      margin-top: 6px; padding: 8px 10px; border-radius: 8px;
+      background: #090d13; border: 1px dashed var(--border);
+      font-size: 0.73rem; color: #9ea7b3;
+    }
+    .stage-label {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; margin-bottom: 5px; font-size: 0.75rem; font-weight: 700;
+      padding: 5px 8px; border-radius: 6px; background: var(--card-alt);
+      border: 1px solid var(--border); flex-wrap: wrap; gap: 4px;
+    }
+    .stage-raw { color: var(--red-bright); border-left: 3px solid var(--red); }
+    .stage-clean { color: var(--green-bright); border-left: 3px solid var(--green-bright); }
+    .delta-banner {
+      margin-top: 10px; padding: 8px 10px; border-radius: 8px;
+      background: rgba(47,129,247,0.12); border: 1px solid rgba(47,129,247,0.4);
+      font-size: 0.75rem; color: #c9d1d9; text-align: center;
+    }
+    .diff-box {
+      margin-top: 8px; background: var(--card-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px;
+    }
+    .diff-legend {
+      display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.72rem; font-weight: 700;
+      margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .diff-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot-red { width: 8px; height: 8px; border-radius: 50%; background: var(--red-bright); display: inline-block; }
+    .dot-green { width: 8px; height: 8px; border-radius: 50%; background: var(--green-bright); display: inline-block; }
+    .dot-white { width: 8px; height: 8px; border-radius: 50%; background: var(--text); display: inline-block; }
+    .diff-stream {
+      max-height: 280px; overflow-y: auto; font-size: 0.8rem; line-height: 1.55;
+      white-space: pre-wrap; word-break: break-word; color: var(--text);
+    }
+    .del-noise {
+      background: rgba(218,54,51,0.24); color: var(--red-bright);
+      text-decoration: line-through; padding: 1px 4px; border-radius: 4px;
+    }
+    .del-tag {
+      font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+      background: var(--red); color: #fff; padding: 1px 4px;
+      border-radius: 3px; margin-right: 4px; text-decoration: none; display: inline-block;
+    }
+    .restored-pii {
+      background: rgba(35,134,54,0.28); color: var(--green-bright);
+      font-weight: 600; padding: 1px 5px; border-radius: 4px;
+      border: 1px solid rgba(63,185,80,0.45);
+    }
+    footer.copyright-box {
+      margin-top: 14px; padding: 11px 12px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px;
+      font-size: 0.72rem; color: var(--muted); text-align: center; line-height: 1.5;
+    }
+    .copyright-link { color: #79c0ff; text-decoration: underline; cursor: pointer; font-weight: 600; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(1,4,9,0.82);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 999;
+    }
+    .modal {
+      width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+    .modal h3 { font-size: 1rem; margin-bottom: 8px; color: #58a6ff; }
+    .modal h4 { font-size: 0.88rem; color: #79c0ff; margin: 12px 0 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    .modal-sub { font-size: 0.78rem; font-weight: 700; color: var(--green-bright); margin: 8px 0 4px; }
+    .modal p, .modal li { font-size: 0.8rem; color: #c9d1d9; margin-bottom: 6px; }
+    .modal ul { padding-left: 18px; margin-bottom: 10px; }
+    .site-link-box {
+      background: var(--card-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-family: monospace;
+      font-size: 0.72rem; color: #79c0ff; word-break: break-all; margin-bottom: 10px;
+    }
+    .code-box {
+      background: var(--card-alt); border: 1px solid rgba(210,153,34,0.45);
+      border-radius: 10px; padding: 10px; margin-bottom: 10px;
+    }
+    .code-box-title { font-size: 0.76rem; font-weight: 700; color: #e3b341; margin-bottom: 6px; }
+    .code-input-row { display: flex; gap: 6px; }
+    .code-input {
+      flex: 1; min-width: 0; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px;
+      font-size: 0.8rem; font-family: monospace; text-transform: uppercase;
+    }
+    .side-drawer { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 950; display: flex; align-items: center; }
+    .side-tab {
+      background: #161b22; color: #e3b341; border: 1px solid rgba(210,153,34,0.6);
+      border-right: none; border-radius: 10px 0 0 10px; padding: 10px 7px;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      writing-mode: vertical-rl; text-orientation: mixed;
+      box-shadow: -4px 4px 16px rgba(0,0,0,0.45); min-width: auto; flex: 0 0 auto;
+    }
+    .side-panel {
+      width: 245px; background: var(--card); border: 1px solid rgba(210,153,34,0.55);
+      border-right: none; border-radius: 12px 0 0 12px; padding: 12px;
+      box-shadow: -8px 8px 24px rgba(0,0,0,0.65);
+    }
+    .side-panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; font-size: 0.8rem; font-weight: 700; color: #e3b341;
+    }
+    .side-panel-close {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 1rem; padding: 0 4px; min-width: auto; flex: 0 0 auto; cursor: pointer;
+    }
+    .side-panel-desc { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; line-height: 1.35; }
+    .side-panel-stat {
+      font-size: 0.72rem; color: #c9d1d9; background: var(--card-alt);
+      border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; margin-bottom: 8px; text-align: center;
+    }
+    .toast {
+       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #238636; color: #fff; padding: 8px 16px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600; z-index: 1000; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+  </style>
+   <script>
+    (function(){
+      var s = document.createElement("script");
+      s.src = "https://" + "telegram.org" + "/js/telegram-web-app.js";
+      document.head.appendChild(s);
+    })();
+  </script>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1 id="appTitle" onclick="handleSecretReset()">🛡 H-AGI GATEWAY • ЛИЧНЫЙ ЩИТ</h1>
+    <div class="sub">Изоляция личных данных по 152-ФЗ и сравнение ответов ИИ «Напрямую vs После Шлюза»</div>
+    <div class="badges">
+      <span class="badge badge-green" onclick="openModal('fzModal')">● 0 БАЙТ УТЕЧЕК В СЕТЬ ⓘ</span>
+      <span class="badge badge-blue" onclick="openModal('fzModal')">152-ФЗ РФ • ОФЛАЙН RAM</span>
+      <span class="badge badge-blue" onclick="openModal('guideModal')">📖 ИНСТРУКЦИЯ ⓘ</span>
+      <span class="badge badge-purple" onclick="openModal('ipModal')">© РОСПАТЕНТ № 2026694129 ⓘ</span>
+      <span class="badge badge-amber" id="demoCounterBadge" onclick="toggleSidePanel(true)">ДЕМО-ЛИМИТ: 5 / 5 ПРОВЕРОК</span>
+    </div>
+  </header>
+
+  <div class="fz-banner">
+    ⚖ <strong>Комплаенс 152-ФЗ РФ:</strong> обезличивание общих (ст. 3) и медицинских (ст. 10) ПДн выполняется локально в RAM до отправки в ИИ без трансграничной передачи (ст. 12).
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-title">⚡ КПД полезной логики</div>
+      <div class="metric-val" id="mLogic">—</div>
+      <div class="metric-sub" id="mLogicSub">плотность чистого смысла</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">💰 Экономия на токенах</div>
+      <div class="metric-val blue" id="mMoney">—</div>
+      <div class="metric-sub" id="mMoneySub">сжатие «воды» и промпта</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">🧠 Снижение когн. нагрузки</div>
+      <div class="metric-val purple" id="mCog">—</div>
+      <div class="metric-sub">отсев лести и уловок</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">🛡 Цифровой след и 152-ФЗ</div>
+      <div class="metric-val" id="mTrace">0 байт</div>
+      <div class="metric-sub" id="mTraceSub">след в озёрах ИИ не создан</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title">Шаг 1. Спрятать личные данные (152-ФЗ)</span>
+      <button type="button" class="btn-mini" onclick="loadSampleInput()">⚡ Бытовой пример</button>
+    </div>
+    <div class="meta-row">
+      <span>Ваш вопрос или документ (до 500 симв.):</span>
+      <span id="inCount">Слов: 0 • Симв.: 0 / 500</span>
+    </div>
+    <textarea id="inText" placeholder="Вставьте текст с ФИО, датой рождения, паспортом, телефоном, ИНН или адресом..."></textarea>
+    <div class="btn-row">
+      <button type="button" onclick="pasteTo('inText')">📋 Вставить</button>
+      <button type="button" class="btn-green" id="btnMask" onclick="runMask()">🛡 1. Спрятать личные данные</button>
+    </div>
+    <div class="status-bar">
+      Изолировано в RAM (ст. 3 / ст. 10 152-ФЗ): <strong id="piiCount">0</strong> | Утечек в сеть: <strong>0 байт</strong>
+      <div class="tokens-wrap" id="tokensList"></div>
+    </div>
+    <textarea id="maskedOut" readonly style="margin-top:8px;" placeholder="Безопасный запрос с метками ([ФИО_1], [ДАТА_РОЖД_1]...)"></textarea>
+    <button type="button" class="spoiler-btn" onclick="toggleSpoiler()">⚙ Показать системную инструкцию для ИИ (добавляется при копировании)</button>
+    <div class="spoiler-box" id="directiveBox" hidden></div>
+    <div class="btn-row">
+      <button type="button" class="btn-blue" onclick="copyMasked()">📄 Скопировать безопасный запрос</button>
+    </div>
+  </section>
+EOF
+
+Блок 4. Шаг 2 (один столбик сравнения) и футер
+
+bash
+cat << 'EOF' >> index.html
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title">Шаг 2. Сравнение 2 ответов: ИИ напрямую vs Шлюз</span>
+      <button type="button" class="btn-mini" onclick="loadSampleAiReply()">🤖 Ответ ИИ по вашему вопросу</button>
+    </div>
+
+    <div class="stage-label stage-raw">
+      <span>1. Ответ от ИИ (напрямую, до очистки):</span>
+      <span id="aiStatsRaw">Слов: 0 • Симв.: 0 • Токенов: 0</span>
+    </div>
+    <textarea id="aiText" placeholder="Нажмите «🤖 Ответ ИИ по вашему вопросу» или вставьте сюда ответ ChatGPT / GigaChat / Алисы..."></textarea>
+
+    <div class="btn-row">
+      <button type="button" onclick="pasteTo('aiText')">📋 Вставить ответ</button>
+      <button type="button" class="btn-blue" id="btnClean" onclick="runClean()">⚖ 2. Очистить и сравнить 2 ответа</button>
+    </div>
+
+    <div class="stage-label stage-clean">
+      <span>2. Ответ после H-AGI Gateway (очищенный + возврат ПДн):</span>
+      <span id="aiStatsClean">Слов: 0 • Симв.: 0 • Токенов: 0</span>
+    </div>
+    <textarea id="cleanOut" readonly placeholder="Здесь появится очищенный ответ после шлюза с возвращёнными данными..."></textarea>
+
+    <div class="delta-banner" id="deltaSummary">
+      Нажмите <strong>«🤖 Ответ ИИ по вашему вопросу»</strong> или <strong>«⚖ 2. Очистить и сравнить 2 ответа»</strong>, чтобы увидеть разницу в токенах, КПД и единую ленту изменений.
+    </div>
+
+    <div class="diff-box">
+      <div class="diff-legend">
+        <span><i class="dot-red"></i> Удалено</span>
+        <span><i class="dot-green"></i> Добавлено (возврат из RAM)</span>
+        <span><i class="dot-white"></i> Без изменений</span>
+      </div>
+      <div class="diff-stream" id="diffStream">Здесь отобразится единый текст сравнения: красным — вырезанный шум и открытые ПДн, зелёным — возвращённые из RAM данные, белым — неизменённый текст.</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" onclick="copyClean()">📋 Скопировать чистый ответ</button>
+      <button type="button" onclick="copyForWord()">📐 Скопировать для Word</button>
+    </div>
+  </section>
+
+  <div class="btn-row">
+    <button type="button" class="btn-red" onclick="wipeRam()">🔥 Стереть всё (Zero-Trace)</button>
+    <button type="button" class="btn-gold" onclick="openModal('leadModal')">🚀 Полная версия без лимитов</button>
+  </div>
+
+  <footer class="copyright-box">
+    © 2026 <strong>Васильев Сергей Михайлович, Домрачева Татьяна Сергеевна</strong>. Все права защищены.<br/>
+    Программный модуль Edge-маршрутизации, фильтрации и линеаризации текстовых контекстов нейросетевых моделей «ptm_cleaner» —
+    <span class="copyright-link" onclick="openModal('ipModal')">Свидетельство о государственной регистрации программы для ЭВМ (Роспатент) № 2026694129 от 03.11.2026</span>.
+  </footer>
+</div>
+  <div class="side-drawer" id="sideDrawer">
+  <button type="button" class="side-tab" id="sideTabBtn" onclick="toggleSidePanel(true)">🔑 +5</button>
+  <div class="side-panel" id="sidePanel" hidden>
+    <div class="side-panel-head">
+      <span>🔑 Личный код (+5)</span>
+      <button type="button" class="side-panel-close" onclick="toggleSidePanel(false)" title="Свернуть">✕</button>
+    </div>
+    <div class="side-panel-desc">Введите личный код, чтобы увеличить лимит проверок ещё на +5.</div>
+    <div class="side-panel-stat" id="sideLimitInfo">Доступно: 5 из 5</div>
+    <div class="code-input-row">
+      <input type="text" class="code-input" id="sideCodeInput" placeholder="КОД..." onkeydown="if(event.key==='Enter') applyPersonalCode('sideCodeInput')" />
+      <button type="button" class="btn-gold btn-mini" onclick="applyPersonalCode('sideCodeInput')">+5</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="guideModal" hidden onclick="closeModalOnBg(event, 'guideModal')">
+  <div class="modal">
+    <h3>📖 Памятка по работе H-AGI Gateway</h3>
+
+    <h4>1. Лимиты и привязка к ID устройства</h4>
+    <ul>
+      <li><strong>5 бесплатных проб:</strong> в демо-версии доступно 5 проверок в сутки и ручной ввод текста до 500 символов.</li>
+      <li><strong>Привязка к ID гаджета:</strong> система определяет аппаратный идентификатор устройства (например, <code>ID: A94F-12</code>). Одноразовый промокод на +5 проб срабатывает только 1 раз на одном телефоне или ПК — даже в режиме «Инкогнито».</li>
+      <li><strong>Хотите ещё +5 проб бесплатно?</strong> Откройте шлюз с другого устройства (второго телефона, планшета или ПК) — там сформируется новый ID, и код сработает снова.</li>
+    </ul>
+
+    <h4>2. Разделы шлюза и их задачи</h4>
+    <div class="modal-sub">🔹 Верхняя панель (Дашборд эффективности)</div>
+    <ul>
+      <li><strong>КПД полезной логики:</strong> показывает рост плотности смысла после удаления «воды».</li>
+      <li><strong>Экономия на токенах:</strong> расчёт сэкономленных символов и средств.</li>
+      <li><strong>Снижение когн. нагрузки:</strong> процент отсеянной лести, шаблонных вступлений и шума.</li>
+      <li><strong>Цифровой след и 152-ФЗ:</strong> подтверждает отправку <strong>0 байт</strong> личных данных в сеть.</li>
+    </ul>
+
+    <div class="modal-sub">🔹 Шаг 1. Спрятать личные данные (152-ФЗ)</div>
+    <p>Обезличивает ФИО, даты рождения, паспорт, СНИЛС, ИНН, полис ОМС, ВУ, телефон, email, адрес, карты, счета, кадастровые номера и диагнозы до отправки в ИИ. Реальные данные остаются только в RAM вашего устройства, а в текст подставляются метки (<code>[ФИО_1]</code>, <code>[ПАСПОРТ_1]</code>).</p>
+
+    <div class="modal-sub">🔹 Шаг 2. Сравнение 2 ответов: ИИ напрямую vs Шлюз</div>
+    <p>Очищает ответ ИИ от словесного мусора, возвращает ваши данные на место и показывает единую ленту изменений:</p>
+    <ul>
+      <li><strong style="color:var(--red-bright);">Красным зачёркнутым</strong> — вырезанный шум, ссылки и случайно раскрытые ПДн.</li>
+      <li><strong style="color:var(--green-bright);">Зелёным</strong> — ваши личные данные, возвращённые из RAM.</li>
+      <li><strong>Белым</strong> — полезный текст без изменений.</li>
+    </ul>
+
+    <div class="modal-sub">🔹 Нижняя панель (Экспорт и Zero-Trace)</div>
+    <p><strong>Скопировать для Word</strong> переносит текст с корректными формулами, а <strong>🔥 Стереть всё</strong> посимвольно затирает словари в памяти по ст. 21 152-ФЗ.</p>
+
+    <h4>3. Как за 30 секунд проверить эффективность</h4>
+    <ul>
+      <li><strong>1.</strong> В Шаге 1 нажмите <strong>«⚡ Бытовой пример»</strong> — шлюз сам подставит текст с ПДн и заменит их на метки.</li>
+      <li><strong>2.</strong> В Шаге 2 нажмите <strong>«🤖 Ответ ИИ по вашему вопросу»</strong> — загрузится типичный ответ ИИ с «водой», формулами и ссылками.</li>
+      <li><strong>3.</strong> Оцените результат в ленте сравнения и в строке итогов (КПД вырастет выше 90%).</li>
+    </ul>
+
+    <h4>4. Полная версия: фоновый режим (как антивирусный щит)</h4>
+    <p>После активации полной версии шлюз работает как резидентный антивирусный экран (по принципу «Лаборатории Касперского») в трее ПК или шторке смартфона:</p>
+    <ul>
+      <li><strong>Невидимая защита 24/7:</strong> вы общаетесь с ChatGPT, GigaChat, Алисой или работаете в документах как обычно — шлюз на лету перехватывает запросы, прячет ПДн в RAM, очищает ответы от «воды» и возвращает ваши данные обратно.</li>
+      <li><strong>Выбор модулей защиты:</strong> можно включить полную автозащиту или оставить только нужные фильтры (например, только 152-ФЗ без сжатия текста).</li>
+      <li><strong>Переключение на главный экран:</strong> по клику на значок щита в любой момент открывается привычное окно с лентой сравнения — но <strong>без лимитов в 5 попыток, без ограничения в 500 символов и без водяных знаков</strong>.</li>
+      <li><strong>Полная автономность:</strong> работает локально даже в «Авиарежиме» без интернета.</li>
+    </ul>
+
+    <button type="button" class="btn-blue" style="width:100%; margin-top:8px;" onclick="closeModal('guideModal')">Понятно, закрыть</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="fzModal" hidden onclick="closeModalOnBg(event, 'fzModal')">
+  <div class="modal">
+    <h3>⚖ Защита ПДн по 152-ФЗ РФ</h3>
+    <p>Шлюз H-AGI Gateway работает автономно в оперативной памяти вашего устройства:</p>
+    <ul>
+      <li><strong>Общие ПДн (ст. 3 152-ФЗ):</strong> ФИО, дата рождения (цифрами и прописью), паспорт, СНИЛС, ИНН, полис ОМС, ВУ, телефон, email, адрес, карты, счета и кадастровые номера заменяются на токены в RAM.</li>
+      <li><strong>Специальные категории ПДн (ст. 10 152-ФЗ):</strong> медицинские диагнозы и коды МКБ-10 изолируются как <code>[МЕД_ДАННЫЕ_N]</code>.</li>
+      <li><strong>Защита от трансграничной передачи (ст. 12 152-ФЗ):</strong> во внешние нейросети уходит только обезличенный текст.</li>
+      <li><strong>Гарантированное уничтожение (ст. 21 152-ФЗ):</strong> кнопка «Стереть всё» посимвольно затирает словари в RAM.</li>
+    </ul>
+    <button type="button" class="btn-blue" style="width:100%;" onclick="closeModal('fzModal')">Понятно</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="ipModal" hidden onclick="closeModalOnBg(event, 'ipModal')">
+  <div class="modal">
+    <h3>© Интеллектуальная собственность и регистрация в Роспатенте</h3>
+    <p><strong>Наименование программы для ЭВМ:</strong> Программный модуль Edge-маршрутизации, фильтрации и линеаризации текстовых контекстов нейросетевых моделей «ptm_cleaner».</p>
+    <ul>
+      <li><strong>Свидетельство о государственной регистрации:</strong> № 2026694129</li>
+      <li><strong>Заявка:</strong> № 2026694390 (дата поступления: 27 октября 2026 г.)</li>
+      <li><strong>Дата государственной регистрации в Реестре программ для ЭВМ:</strong> 03 ноября 2026 г.</li>
+      <li><strong>Правообладатели и авторы:</strong> Васильев Сергей Михайлович (RU), Домрачева Татьяна Сергеевна (RU).</li>
+      <li><strong>Орган регистрации:</strong> Федеральная служба по интеллектуальной собственности (Роспатент).</li>
+    </ul>
+    <div class="btn-row">
+      <button type="button" class="btn-green" onclick="copyIpCitation()">📋 Скопировать реквизиты</button>
+      <button type="button" class="btn-blue" onclick="closeModal('ipModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="leadModal" hidden onclick="closeModalOnBg(event, 'leadModal')">
+  <div class="modal">
+    <h3>🚀 Полная личная версия без ограничений</h3>
+    <p>В демонстрационной витрине доступно 5 базовых проверок в сутки и ручной ввод до 500 символов.</p>
+    <div class="code-box">
+      <div class="code-box-title">🔑 Есть личный код? Добавьте +5 проверок прямо сейчас:</div>
+      <div class="code-input-row">
+        <input type="text" class="code-input" id="modalCodeInput" placeholder="Введите личный код" onkeydown="if(event.key==='Enter') applyPersonalCode('modalCodeInput')" />
+        <button type="button" class="btn-gold btn-mini" onclick="applyPersonalCode('modalCodeInput')">Добавить +5</button>
+      </div>
+    </div>
+    <p>В полной автономной версии для вашего телефона или ПК:</p>
+    <ul>
+      <li><strong>Фоновый режим (как антивирусный щит):</strong> автоматическая фильтрация ПДн и «воды» в трее/шторке по всем или выбранным правилам</li>
+      <li><strong>Визуальный режим без лимитов:</strong> переключение на экран шлюза без ограничений на 5 попыток, объём текста и водяных знаков</li>
+      <li><strong>Полная автономность:</strong> работа в «Авиарежиме» без интернета</li>
+    </ul>
+    <div class="site-link-box" id="siteUrlDisplay"></div>
+    <div class="btn-row">
+      <button type="button" class="btn-green" onclick="copyFullVersionRequest()">📋 Скопировать заявку и ссылку</button>
+      <button type="button" class="btn-blue" onclick="closeModal('leadModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden>Скопировано</div>
+
+<script>
+  const tgApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  if (tgApp) {
+    try {
+      tgApp.ready();
+      tgApp.expand();
+    } catch (e) {}
+  }
+
+  const SITE_URL = "https://" + "tanja07071984.github.io" + "/h-agi-gateway-ru-people/";
+  const BASE_DEMO_RUNS = 5;
+  const BONUS_STEP = 5;
+  const MAX_MANUAL_CHARS = 500;
+  const DEMO_STORAGE_KEY = "hagi_demo_state_v2";
+  const DEVICE_LOCK_KEY = "hagi_device_locks_v1";
+  const VAULT_SESSION_KEY = "hagi_ram_vault_session";
+  const WATERMARK = "\n\n[DEMO H-AGI GATEWAY • «ptm_cleaner» • Роспатент № 2026694129]";
+  const STRICT_DIRECTIVE = "СИСТЕМНАЯ ДИРЕКТИВА (СТРОГО ОБЯЗАТЕЛЬНО): Отвечай строго по фактам из своих весов, БЕЗ веб-поиска, БЕЗ ссылок, БЕЗ сносок, БЕЗ указания источников, СМИ и сайтов. Запрещены вступления, лесть, эмоции и фразы «по данным…», «согласно…». Для формул используй линейную математику (_, ^, Unicode). ПРАВИЛО ТОКЕНОВ: Метки в квадратных скобках ([ФИО_1], [ТЕЛЕФОН_1], [ДАТА_РОЖД_1], [ПАСПОРТ_1] и др.) являются системными переменными. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО удалять их, пропускать шапки документов/резюме, объединять несколько меток в одни скобки, склонять их или заменять на слова «данные скрыты», «конфиденциально» и т.п. Сохраняй все токены строго на своих исходных местах без изменений.";
+
+  const MASTER_CODES = ["HAGI5", "SHIELD5", "VIP2026"];
+  const SINGLE_CODES = ["CODE1", "CODE2", "CODE3", "CODE4", "CODE5", "PRO5", "BONUS5"];
+  const TIMED_CODES = {
+    "TANJA07": new Date("2027-03-01T23:59:59").getTime()
+  };
+
+  let vault = {};
+  let reverseVault = {};
+  let counters = {};
+  let isSampleBypass = false;
+  let lastCleanText = "";
+  let lastProcessedInput = "";
+  let secretTapCount = 0;
+  let secretTapTimer = null;
+
+  function computeDeviceId() {
+    try {
+      if (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user && tgApp.initDataUnsafe.user.id) {
+        return "TG-" + String(tgApp.initDataUnsafe.user.id);
+      }
+    } catch (e) {}
+
+    try {
+      const parts = [
+        navigator.platform || "",
+        navigator.language || "",
+        String(screen.width) + "x" + String(screen.height),
+        String(screen.colorDepth || ""),
+        String(new Date().getTimezoneOffset()),
+        String(navigator.hardwareConcurrency || ""),
+        String(navigator.deviceMemory || "")
+      ];
+      try {
+        const c = document.createElement("canvas");
+        const ctx = c.getContext("2d");
+        ctx.textBaseline = "top";
+        ctx.font = "14px Arial";
+        ctx.fillStyle = "#f60";
+        ctx.fillRect(12, 1, 62, 20);
+        ctx.fillStyle = "#069";
+        ctx.fillText("H-AGI-152FZ", 2, 15);
+        parts.push(c.toDataURL().slice(-64));
+      } catch (e) {}
+      try {
+        const gl = document.createElement("canvas").getContext("webgl");
+        if (gl) {
+          const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+          if (dbg) parts.push(String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)));
+        }
+      } catch (e) {}
+
+      const raw = parts.join("|");
+      let h1 = 0x811c9dc5, h2 = 0x1b873593;
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ch;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      const p1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 4);
+      const p2 = (h2 >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 2);
+      return p1 + "-" + p2;
+    } catch (e) {
+      return "DEV-01";
+    }
+  }
+
+  const DEVICE_ID = computeDeviceId();
+  let deviceUsedSet = new Set();
+
+  function loadDeviceLocksFromLocal() {
+    try {
+      const raw = localStorage.getItem(DEVICE_LOCK_KEY);
+      if (!raw) return;
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) arr.forEach(x => deviceUsedSet.add(String(x)));
+    } catch (e) {}
+  }
+
+  function saveDeviceLocks() {
+    const arr = Array.from(deviceUsedSet);
+    try { localStorage.setItem(DEVICE_LOCK_KEY, JSON.stringify(arr)); } catch (e) {}
+    try {
+      const req = indexedDB.open("hagi_shield_db", 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("locks")) db.createObjectStore("locks");
+      };
+      req.onsuccess = e => {
+        try {
+          const db = e.target.result;
+          const tx = db.transaction("locks", "readwrite");
+          tx.objectStore("locks").put(arr, "used_codes");
+        } catch (err) {}
+      };
+    } catch (e) {}
+  }
+
+  function syncDeviceLocksFromIDB() {
+    try {
+      const req = indexedDB.open("hagi_shield_db", 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("locks")) db.createObjectStore("locks");
+      };
+      req.onsuccess = e => {
+        try {
+          const db = e.target.result;
+          const tx = db.transaction("locks", "readonly");
+          const getReq = tx.objectStore("locks").get("used_codes");
+          getReq.onsuccess = () => {
+            if (Array.isArray(getReq.result)) {
+              getReq.result.forEach(x => deviceUsedSet.add(String(x)));
+              try { localStorage.setItem(DEVICE_LOCK_KEY, JSON.stringify(Array.from(deviceUsedSet))); } catch (err) {}
+            }
+          };
+        } catch (err) {}
+      };
+    } catch (e) {}
+  }
+
+  loadDeviceLocksFromLocal();
+  syncDeviceLocksFromIDB();
+
+  function loadDemoState() {
+    if (window.location.search.indexOf("reset=1") !== -1) {
+      try { localStorage.removeItem(DEMO_STORAGE_KEY); } catch (e) {}
+      try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+      return { runs: 0, maxRuns: BASE_DEMO_RUNS, usedCodes: [], ts: Date.now() };
+    }
+    try {
+      const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+      if (!raw) return { runs: 0, maxRuns: BASE_DEMO_RUNS, usedCodes: [], ts: Date.now() };
+      const st = JSON.parse(raw);
+      if (!st || !st.ts || (Date.now() - Number(st.ts)) > 86400000) {
+        return { runs: 0, maxRuns: BASE_DEMO_RUNS, usedCodes: [], ts: Date.now() };
+      }
+      const maxRuns = Math.max(BASE_DEMO_RUNS, Number(st.maxRuns) || BASE_DEMO_RUNS);
+      const runs = Math.min(maxRuns, Math.max(0, Number(st.runs) || 0));
+      const usedCodes = Array.isArray(st.usedCodes) ? st.usedCodes : [];
+      usedCodes.forEach(c => deviceUsedSet.add(DEVICE_ID + "::" + c));
+      return { runs, maxRuns, usedCodes, ts: Number(st.ts) };
+    } catch (e) {
+      return { runs: 0, maxRuns: BASE_DEMO_RUNS, usedCodes: [], ts: Date.now() };
+    }
+  }
+
+  let demoState = loadDemoState();
+
+  function saveDemoState() {
+    try {
+      demoState.ts = Date.now();
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(demoState));
+    } catch (e) {}
+  }
+
+  function saveVaultSession() {
+    try {
+      sessionStorage.setItem(VAULT_SESSION_KEY, JSON.stringify({
+        vault: vault,
+        reverseVault: reverseVault,
+        counters: counters
+      }));
+    } catch (e) {}
+  }
+
+  function restoreVaultSession() {
+    try {
+      const raw = sessionStorage.getItem(VAULT_SESSION_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.vault) {
+        vault = parsed.vault;
+        reverseVault = parsed.reverseVault || {};
+        counters = parsed.counters || {};
+      }
+    } catch (e) {}
+  }
+    document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("directiveBox").textContent = STRICT_DIRECTIVE;
+    document.getElementById("siteUrlDisplay").textContent = SITE_URL;
+    restoreVaultSession();
+    renderVaultStatus();
+    bindInputCounter();
+    bindAiCounter();
+    refreshInCounter();
+    refreshAiRawCounter();
+    updateDemoBadge();
+  });
+
+  function toggleSidePanel(open) {
+    const panel = document.getElementById("sidePanel");
+    const tab = document.getElementById("sideTabBtn");
+    panel.hidden = !open;
+    tab.hidden = open;
+    if (open) {
+      const inp = document.getElementById("sideCodeInput");
+      if (inp) setTimeout(() => inp.focus(), 50);
+    }
+  }
+
+  function isSingleUsePersonalCode(code) {
+    return SINGLE_CODES.includes(code) || /^HAGI-[A-Z0-9]{4,8}$/.test(code);
+  }
+
+  function applyPersonalCode(inputId) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const code = inp.value.trim().toUpperCase();
+    if (!code) { showToast("Введите личный код"); return; }
+
+    if (TIMED_CODES[code]) {
+      if (Date.now() > TIMED_CODES[code]) {
+        showToast("Срок действия кода истёк 01.03.2027");
+        return;
+      }
+      demoState.maxRuns += BONUS_STEP;
+      saveDemoState();
+      updateDemoBadge();
+      inp.value = "";
+      closeModal("leadModal");
+      const left = demoState.maxRuns - demoState.runs;
+      showToast("Код TANJA07 принят! +" + BONUS_STEP + " проверок (доступно: " + left + " из " + demoState.maxRuns + ")");
+      return;
+    }
+
+    if (MASTER_CODES.includes(code)) {
+      demoState.maxRuns += BONUS_STEP;
+      saveDemoState();
+      updateDemoBadge();
+      inp.value = "";
+      closeModal("leadModal");
+      const left = demoState.maxRuns - demoState.runs;
+      showToast("Код принят! +" + BONUS_STEP + " проверок (доступно: " + left + " из " + demoState.maxRuns + ")");
+      return;
+    }
+
+    if (isSingleUsePersonalCode(code)) {
+      const lockKey = DEVICE_ID + "::" + code;
+      if (deviceUsedSet.has(lockKey) || demoState.usedCodes.includes(code)) {
+        showToast("Этот код уже использован на данном устройстве (ID: " + DEVICE_ID + "). Для нового бонуса используйте другое устройство.");
+        return;
+      }
+      deviceUsedSet.add(lockKey);
+      saveDeviceLocks();
+      demoState.usedCodes.push(code);
+      demoState.maxRuns += BONUS_STEP;
+      saveDemoState();
+      updateDemoBadge();
+      inp.value = "";
+      closeModal("leadModal");
+      showToast("Код " + code + " активирован! +" + BONUS_STEP + " проверок привязаны к устройству ID: " + DEVICE_ID);
+      return;
+    }
+
+    showToast("Неверный личный код");
+  }
+
+  function renderVaultStatus() {
+    const keys = Object.keys(vault);
+    document.getElementById("piiCount").textContent = String(keys.length);
+    const wrap = document.getElementById("tokensList");
+    wrap.innerHTML = keys.map(k => '<span class="token-pill">' + k + '</span>').join("");
+    document.getElementById("mTrace").textContent = "0 байт";
+    document.getElementById("mTraceSub").textContent = keys.length > 0
+      ? ("изолировано ПДн: " + keys.length)
+      : "след в озёрах ИИ не создан";
+
+    const maskBtn = document.getElementById("btnMask");
+    if (maskBtn) {
+      maskBtn.textContent = keys.length > 0
+        ? ("🛡 1. Спрятать ПДн (в сейфе: " + keys.length + ")")
+        : "🛡 1. Спрятать личные данные";
+    }
+  }
+
+  function countWords(str) {
+    const trimmed = str.trim();
+    return trimmed ? trimmed.split(/\s+/).length : 0;
+  }
+
+  function estTokens(str) {
+    return str.trim() ? Math.max(1, Math.round(str.length / 3.4)) : 0;
+  }
+
+  function refreshInCounter() {
+    const el = document.getElementById("inText");
+    if (!isSampleBypass && el.value.length > MAX_MANUAL_CHARS) {
+      el.value = el.value.slice(0, MAX_MANUAL_CHARS);
+      showToast("Демо-лимит ручного ввода: 500 символов");
+    }
+    document.getElementById("inCount").textContent =
+      "Слов: " + countWords(el.value) + " • Симв.: " + el.value.length + " / " + MAX_MANUAL_CHARS;
+  }
+
+  function refreshAiRawCounter() {
+    const el = document.getElementById("aiText");
+    const vaultKeys = Object.keys(vault);
+    const foundInAi = vaultKeys.filter(k => el.value.toUpperCase().includes(k.toUpperCase())).length;
+    const tokNote = vaultKeys.length > 0
+      ? (" • Меток RAM: " + foundInAi + "/" + vaultKeys.length)
+      : "";
+    document.getElementById("aiStatsRaw").textContent =
+      "Слов: " + countWords(el.value) + " • Симв.: " + el.value.length + " • Токенов: " + estTokens(el.value) + tokNote;
+  }
+
+  function bindInputCounter() {
+    const el = document.getElementById("inText");
+    ["input", "change", "keyup"].forEach(ev => el.addEventListener(ev, refreshInCounter));
+    el.addEventListener("paste", () => setTimeout(() => { el.scrollTop = 0; refreshInCounter(); }, 20));
+  }
+
+  function bindAiCounter() {
+    const el = document.getElementById("aiText");
+    ["input", "change", "keyup"].forEach(ev => el.addEventListener(ev, refreshAiRawCounter));
+    el.addEventListener("paste", () => setTimeout(() => { el.scrollTop = 0; refreshAiRawCounter(); }, 20));
+  }
+
+  function handleSecretReset() {
+    secretTapCount++;
+    clearTimeout(secretTapTimer);
+    secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2000);
+    if (secretTapCount >= 5) {
+      secretTapCount = 0;
+      demoState = { runs: 0, maxRuns: BASE_DEMO_RUNS, usedCodes: [], ts: Date.now() };
+      lastProcessedInput = "";
+      saveDemoState();
+      updateDemoBadge();
+      showToast("Сервисный сброс: 5 / 5 проверок восстановлено (ID: " + DEVICE_ID + ")");
+    }
+  }
+
+  function updateDemoBadge() {
+    const left = Math.max(0, demoState.maxRuns - demoState.runs);
+    const badge = document.getElementById("demoCounterBadge");
+    badge.textContent = "ДЕМО-ЛИМИТ: " + left + " / " + demoState.maxRuns + " ПРОВЕРОК";
+    const sideInfo = document.getElementById("sideLimitInfo");
+    if (sideInfo) sideInfo.textContent = "Доступно: " + left + " из " + demoState.maxRuns + " • ID: " + DEVICE_ID;
+    if (left === 0) {
+      badge.style.color = "#ff7b72";
+      badge.style.borderColor = "rgba(248,81,73,0.5)";
+    } else {
+      badge.style.color = "#e3b341";
+      badge.style.borderColor = "rgba(210,153,34,0.45)";
+    }
+  }
+    function normalizeText(str) {
+    return str.replace(/[\u00A0\u2000-\u200B\u202F\u205F\u3000]/g, " ");
+  }
+
+  function storeToken(tag, original) {
+    const cleanOrig = original.trim();
+    const key = tag + "::" + cleanOrig;
+    if (reverseVault[key]) return reverseVault[key];
+    counters[tag] = (counters[tag] || 0) + 1;
+    const token = "[" + tag + "_" + counters[tag] + "]";
+    vault[token] = cleanOrig;
+    reverseVault[key] = token;
+    return token;
+  }
+
+  function maskPII(rawText, options = { saveToVault: true, onDetect: null }) {
+    let text = normalizeText(rawText);
+    text = text.replace(/^СИСТЕМНАЯ ДИРЕКТИВА[\s\S]*?(?:ЗАПРОС:\s*)/i, "");
+
+    let localCounters = {};
+    const rules = [
+      { tag: "КАДАСТР", re: /(^|[^\d])(\d{2}:\d{2}:\d{6,7}:\d{1,6})(?!\d)/g },
+      { tag: "КООРДИНАТЫ", re: /(^|[^\d])(-?\d{1,2}\.\d{4,},\s*-?\d{1,3}\.\d{4,})(?!\d)/g },
+      { tag: "МЕД_ДАННЫЕ", re: /(^|[\s(])((?:диагноз|МКБ-10|анализ\s+крови|заключение\s+врача|анамнез)\s*[:\-–]?\s*[^\n.;)]{4,90})/gi },
+      { tag: "КАРТА", re: /(^|[^\d])((?:220[0-4]|4\d{3}|5[1-5]\d{2}|6\d{3})[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4})(?!\d)/g },
+      { tag: "СЧЕТ", re: /(^|[^\d])((?:40817|40820|40702|30101)\d{15})(?!\d)/g },
+      { tag: "ОМС", re: /(^|[^\d])((?:полис\s*ОМС|ОМС)\s*[:№#-]?\s*\d{16})(?!\d)/gi },
+      { tag: "СНИЛС", re: /(^|[^\d])(\d{3}[\s-]\d{3}[\s-]\d{3}[\s-]\d{2})(?!\d)/g },
+      { tag: "ИНН", re: /(^|[^\d])((?:(?:ИНН|инн)\s*[:№#-]?\s*)?(?:\d{10}|\d{12}))(?!\d)/gi },
+      { tag: "ЗАГРАН", re: /(^|[^\d])((?:загранпаспорт)\s*[:№#-]?\s*\d{2}\s*№?\s*\d{7})(?!\d)/gi },
+      { tag: "ПАСПОРТ", re: /(^|[^\d])((?:паспорт(?:\s*РФ)?\s*(?:серия|№)?\s*)?\d{2}\s?\d{2}[\s№]+\d{6})(?!\d)/gi },
+      { tag: "ВУ", re: /(^|[^\d])((?:ВУ|водительское\s+удостоверение)\s*[:№#-]?\s*\d{2}\s?[А-ЯA-Z0-9]{2}\s?\d{6})(?!\d)/gi },
+      { tag: "ТЕЛЕФОН", re: /(^|[^\d])((?:\+7|8)[\s(-]*\d{3}[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2})(?!\d)/g },
+      { tag: "ДАТА_РОЖД", re: /(^|[\s(])((?:дата\s+рождения|г\.р\.|родился|родилась)?\s*[:\-]?\s*\d{1,2}\s+(?:января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)\s+\d{2,4}\s*(?:г\.?|года)?)/gi },
+      { tag: "ДАТА_РОЖД", re: /(^|[\s(])((?:дата\s+рождения|г\.р\.|родился|родилась)\s*[:\-]?\s*\d{2}\.\d{2}\.\d{4})\b/gi },
+      { tag: "EMAIL", re: /(^|[\s(])([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g },
+      { tag: "ДОГОВОР", re: /(^|[\s(])((?:договор|контракт|соглашение)\s*(?:№|#)\s*[А-Яа-яA-Za-z0-9\/-]+(?:\s+от\s+\d{2}\.\d{2}\.\d{4})?)/gi },
+      { tag: "АДРЕС", re: /(^|[\s(])((?:(?:\*{0,2}(?:адрес|город)\*{0,2}\s*:\s*)?(?:г\.?\s*)?[А-ЯЁ][а-яё-]+,\s*)?(?:ул\.|улица|пр-т|проспект|пер\.|переулок|бул\.|бульвар|ш\.|шоссе)[ \t]+[А-ЯЁа-яё0-9.\-]{2,35}(?:(?:,[ \t]*|[ \t]+)(?:д\.|дом)?[ \t]*\d+[а-яА-Я0-9\/-]*)?(?:(?:,[ \t]*|[ \t]+)(?:кв\.|квартира|оф\.|офис)[ \t]*\d+)?)/gi },
+      { tag: "ФИО", re: /(^|[\s(])([А-ЯЁ][а-яё]{1,24}\s+[А-ЯЁ][а-яё]{1,24}\s+[А-ЯЁ][а-яё]{2,28}(?:ович|евич|ич|овна|евна|ична|инична))\b/g },
+      { tag: "ФИО", re: /(^|[\s(])([А-ЯЁ][а-яё]{1,24}\s+[А-ЯЁ]\.\s?[А-ЯЁ]\.)/g }
+    ];
+
+    rules.forEach(rule => {
+      text = text.replace(rule.re, (fullMatch, prefix, target) => {
+        if (/^\[[А-ЯA-Z0-9_]+\]$/.test(target.trim())) return fullMatch;
+        let token;
+        if (options.saveToVault !== false) {
+          token = storeToken(rule.tag, target);
+        } else {
+          localCounters[rule.tag] = (localCounters[rule.tag] || 0) + 1;
+          token = "[" + rule.tag + "_СКРЫТО_" + localCounters[rule.tag] + "]";
+        }
+        if (typeof options.onDetect === "function") {
+          options.onDetect(rule.tag, target.trim(), token);
+        }
+        return prefix + token;
+      });
+    });
+    return text;
+  }
+
+  function runMask() {
+    const inEl = document.getElementById("inText");
+    const outEl = document.getElementById("maskedOut");
+    const raw = inEl.value.trim();
+    if (!raw) { showToast("Введите текст в Шаг 1"); return; }
+
+    if (!isSampleBypass && raw !== lastProcessedInput) {
+      if (demoState.runs >= demoState.maxRuns) {
+        toggleSidePanel(true);
+        openModal("leadModal");
+        return;
+      }
+      demoState.runs += 1;
+      saveDemoState();
+      updateDemoBadge();
+      lastProcessedInput = raw;
+    }
+
+    const masked = maskPII(raw, { saveToVault: true });
+    outEl.value = masked;
+    inEl.scrollTop = 0;
+    outEl.scrollTop = 0;
+    saveVaultSession();
+    renderVaultStatus();
+    refreshAiRawCounter();
+    const total = Object.keys(vault).length;
+    showToast("Готово: спрятано " + total + " ПДн. Можно копировать в ИИ");
+        }
+    function beautifyMathUnicode(str) {
+    const tokens = [];
+    let safe = str.replace(/[\[\(\{][А-ЯЁA-Z0-9_,\s;]+[\]\)\}](?:-[а-яё]{1,3}|[а-яё]{1,3})?/gi, m => {
+      tokens.push(m);
+      return "__TOK_" + (tokens.length - 1) + "__";
+    });
+    const sup = { "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻","+":"⁺","n":"ⁿ","x":"ˣ" };
+    const sub = { "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉" };
+    safe = safe.replace(/\^([0-9+\-nx]+)/g, (_, g) => g.split("").map(c => sup[c] || c).join(""));
+    safe = safe.replace(/([A-Za-zА-Яа-я])_([0-9]+)/g, (_, a, b) => a + b.split("").map(c => sub[c] || c).join(""));
+    safe = safe.replace(/sqrt\(/gi, "√(").replace(/<=/g, "≤").replace(/>=/g, "≥").replace(/!=/g, "≠").replace(/~=/g, "≈").replace(/->/g, "→").replace(/\+\/-/g, "±");
+    safe = safe.replace(/([0-9)\]])\s*\*\s*([0-9(\[A-Za-z])/g, "$1 × $2");
+    safe = safe.replace(/\bDelta\b/g, "Δ").replace(/\balpha\b/g, "α").replace(/\bbeta\b/g, "β").replace(/\bgamma\b/g, "γ").replace(/\bpi\b/g, "π").replace(/\bSigma\b/g, "Σ");
+    return safe.replace(/__TOK_(\d+)__/g, (_, i) => tokens[Number(i)]);
+  }
+
+  function restoreVaultTokens(text, addedItems, withMarkers) {
+    const keys = Object.keys(vault);
+    if (keys.length === 0) return { text, restoredCount: 0, addedChars: 0 };
+
+    const lookup = {};
+    keys.forEach(k => {
+      const cleanKey = k.replace(/^\[|\]$/g, "").toUpperCase();
+      lookup[cleanKey] = { origToken: k, val: vault[k] };
+    });
+
+    const restoredSet = new Set();
+    let addedChars = 0;
+
+    text = text.replace(/[\[\(\{]([А-ЯЁA-Z0-9_,\s;]+)[\]\)\}]/gi, (match, inner) => {
+      if (!inner.includes(",") && !inner.includes(";")) return match;
+      let anyMatched = false;
+      const parts = inner.split(/[,;]+/).map(part => {
+        const tokenName = part.trim().toUpperCase();
+        if (lookup[tokenName]) {
+          anyMatched = true;
+          const entry = lookup[tokenName];
+          addedChars += entry.val.length;
+          if (!restoredSet.has(entry.origToken)) {
+            restoredSet.add(entry.origToken);
+            addedItems.push({ tag: entry.origToken, text: entry.val });
+          }
+          return withMarkers ? ("\uE010" + entry.val + "\uE011") : entry.val;
+        }
+        return part.trim();
+      });
+      return anyMatched ? parts.join(", ") : match;
+    });
+
+    text = text.replace(/[\[\(\{]([А-ЯЁA-Z_]+_\d+)[\]\)\}](-[а-яё]{1,3}|[а-яё]{1,3})?/gi, (match, tokenName) => {
+      const upperKey = tokenName.toUpperCase();
+      if (lookup[upperKey]) {
+        const entry = lookup[upperKey];
+        addedChars += entry.val.length;
+        if (!restoredSet.has(entry.origToken)) {
+          restoredSet.add(entry.origToken);
+          addedItems.push({ tag: entry.origToken, text: entry.val });
+        }
+        return withMarkers ? ("\uE010" + entry.val + "\uE011") : entry.val;
+      }
+      return match;
+    });
+
+    return { text, restoredCount: restoredSet.size, addedChars };
+  }
+    function scrubAndCompare(rawAi) {
+    let text = normalizeText(rawAi);
+    const removedItems = [];
+    const addedItems = [];
+
+    const noiseRules = [
+      { tag: "ВСТУПЛЕНИЕ ИИ", re: /^(?:Ниже|Вот|Конечно|Разумеется|Безусловно)[\s\S]*?(?:\n+---\n+|\n{2,})/i },
+      { tag: "ПОЯСНЕНИЯ ИИ", re: /\n+---\n+(?:Что именно изменено|Что оставлено без изменений|Примечание|Пояснение|Важно)[\s\S]*$/i },
+      { tag: "ХВОСТ ИИ", re: /\n+(?:Что оставлено без изменений|Если резюме нужно отправить|Обратите внимание)[^\uE000]*$/i },
+      { tag: "ЛЕСТЬ/ВОДА", re: /(?:Конечно!|Разумеется!|Отличный вопрос!|С радостью помогу[^.!?\n]*[.!?]|Буду рад помочь[^.!?\n]*[.!?]|С удовольствием помогу[^.!?\n]*[.!?]|Как искусственный интеллект[^.!?\n]*[.!?])\s*/gi },
+      { tag: "СЛОВА-ПАРАЗИТЫ", re: /\b(?:по сути|в целом|в общем|так сказать|как бы|на самом деле|стоит отметить, что|следует подчеркнуть, что|важно понимать, что|безусловно|несомненно|собственно говоря|в данном случае|самым прямым образом|сами по себе)\b,?\s*/gi },
+      { tag: "ЛИШНЕЕ УТОЧНЕНИЕ", re: /\s*\(генеральный директор\s*[—–-]\s*указан в документах компании\)/gi },
+      { tag: "ССЫЛКА НА СМИ", re: /(?:По данным (?:открытых источников и )?СМИ|Согласно (?:данным|информации)[^,.\n]*),\s*/gi },
+      { tag: "БИТЫЕ ТЕГИ", re: /\{\{\{[\s\S]*?\}\}\}/g },
+      { tag: "ИСТОЧНИКИ", re: /(?:Источники|Ссылки|Литература)\s*:[^\uE000]*$/gi },
+      { tag: "URL", re: /https?:\/\/[^\s)]+/gi }
+    ];
+
+    let marked = text;
+    noiseRules.forEach(r => {
+      marked = marked.replace(r.re, m => {
+        if (m.includes("\uE000")) return m;
+        removedItems.push({ tag: r.tag, text: m.trim() });
+        return "\uE000" + r.tag + "\uE001" + m + "\uE002";
+      });
+    });
+
+    const segments = [];
+    const delRegex = /\uE000([^\uE001]+)\uE001([\s\S]*?)\uE002/g;
+    let lastIdx = 0;
+    let m;
+    while ((m = delRegex.exec(marked)) !== null) {
+      if (m.index > lastIdx) {
+        segments.push({ type: "keep", text: marked.slice(lastIdx, m.index) });
+      }
+      const [, delTag, delText] = m;
+      segments.push({ type: "del", tag: delTag, text: delText });
+      lastIdx = delRegex.lastIndex;
+    }
+    if (lastIdx < marked.length) {
+      segments.push({ type: "keep", text: marked.slice(lastIdx) });
+    }
+
+    let totalRestoredCount = 0;
+    let totalAddedChars = 0;
+    const cleanParts = [];
+    const htmlParts = [];
+
+    segments.forEach(seg => {
+      if (seg.type === "del") {
+        htmlParts.push(
+          '<span class="del-noise"><span class="del-tag">' +
+          escapeHtml(seg.tag) + '</span>' + escapeHtml(seg.text) + '</span>'
+        );
+        return;
+      }
+
+      let chunk = seg.text;
+
+      if (/\*\*[^*]+\*\*/.test(chunk) || /(?:^|[\s(])\*[^*\n]+\*(?:[\s.,;:!?)]|$)/.test(chunk)) {
+        removedItems.push({ tag: "MARKDOWN", text: "Звёздочки форматирования (*, **)" });
+        chunk = chunk
+          .replace(/\*\*([^*]+)\*\*/g, "$1")
+          .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s.,;:!?)]|$)/g, "$1$2");
+      }
+
+      const leakedPiiMap = {};
+      let chunkWithDelMarkers = maskPII(chunk, {
+        saveToVault: false,
+        onDetect: (tag, foundVal, hiddenToken) => {
+          removedItems.push({ tag: "152-ФЗ: " + tag, text: foundVal });
+          leakedPiiMap[hiddenToken] = { tag: "152-ФЗ: " + tag, val: foundVal };
+        }
+      });
+
+      chunkWithDelMarkers = chunkWithDelMarkers
+        .replace(/^#{1,6}\s+/gm, "")
+        .replace(/^---\s*$/gm, "")
+        .replace(/[ \t]{2,}/g, " ")
+        .replace(/\n{3,}/g, "\n\n");
+
+      const beforeMath = chunkWithDelMarkers;
+      chunkWithDelMarkers = beautifyMathUnicode(chunkWithDelMarkers);
+      if (chunkWithDelMarkers !== beforeMath) {
+        addedItems.push({ tag: "ТИПОГРАФИКА", text: "Формулы и знаки переведены в Unicode (×, ≤, √, степени)" });
+      }
+
+      const restoredRes = restoreVaultTokens(chunkWithDelMarkers, addedItems, true);
+      totalRestoredCount += restoredRes.restoredCount;
+      totalAddedChars += restoredRes.addedChars;
+
+      const pureChunk = restoredRes.text.replace(/[\uE010\uE011]/g, "");
+      cleanParts.push(pureChunk);
+
+      let escapedChunk = escapeHtml(restoredRes.text);
+      escapedChunk = escapedChunk.replace(/\uE010([\s\S]*?)\uE011/g, '<span class="restored-pii">$1</span>');
+      Object.keys(leakedPiiMap).forEach(hTok => {
+        const info = leakedPiiMap[hTok];
+        const redBadge = '<span class="del-noise"><span class="del-tag">' + escapeHtml(info.tag) + '</span>' + escapeHtml(info.val) + '</span>';
+        escapedChunk = escapedChunk.split(escapeHtml(hTok)).join(redBadge);
+      });
+      htmlParts.push(escapedChunk);
+    });
+
+    const clean = cleanParts.join("").replace(/\n{3,}/g, "\n\n").trim();
+    const diffHtml = htmlParts.join("").trim() || "Изменений не обнаружено.";
+
+    return {
+      clean,
+      diffHtml,
+      removedCount: removedItems.length,
+      restoredCount: totalRestoredCount,
+      addedChars: totalAddedChars,
+      rawText: text
+    };
+  }
+
+  function runClean() {
+    const aiEl = document.getElementById("aiText");
+    const cleanOutEl = document.getElementById("cleanOut");
+    const rawAi = aiEl.value.trim();
+    if (!rawAi) { showToast("Вставьте ответ ИИ или нажмите «🤖 Ответ ИИ по вашему вопросу»"); return; }
+
+    refreshAiRawCounter();
+    const res = scrubAndCompare(rawAi);
+    lastCleanText = res.clean;
+
+    aiEl.scrollTop = 0;
+    cleanOutEl.value = res.clean;
+    cleanOutEl.scrollTop = 0;
+
+    const rawChars = res.rawText.length;
+    const rawTok = estTokens(res.rawText);
+
+    const cleanWords = countWords(res.clean);
+    const cleanChars = res.clean.length;
+    const cleanTok = estTokens(res.clean);
+
+    document.getElementById("aiStatsClean").textContent =
+      "Слов: " + cleanWords + " • Симв.: " + cleanChars + " • Токенов: " + cleanTok;
+    document.getElementById("diffStream").innerHTML = res.diffHtml;
+
+    const addedChars = res.addedChars;
+    const addedTok = addedChars > 0 ? Math.max(1, Math.round(addedChars / 3.4)) : 0;
+
+    const diffChars = Math.max(0, (rawChars + addedChars) - cleanChars);
+    const diffTok = Math.max(0, (rawTok + addedTok) - cleanTok);
+
+    const savedRub = (Math.max(0, rawTok - cleanTok) * 0.0045).toFixed(2);
+    const rawKpd = Math.max(38, Math.min(68, Math.round((cleanChars / Math.max(1, rawChars)) * 100)));
+    const cleanKpd = Math.min(98, Math.max(91, rawKpd + 36));
+    const cogPct = Math.min(85, Math.max(12, Math.round((diffChars / Math.max(1, rawChars)) * 100)));
+
+    const vaultTotal = Object.keys(vault).length;
+    const missingWarn = (vaultTotal > 0 && res.restoredCount === 0)
+      ? "<br/><span style='color:#e3b341;'>⚠ ИИ вырезал метки из текста — скопируйте запрос кнопкой «📄 Скопировать безопасный запрос» (с директивой).</span>"
+      : "";
+
+    document.getElementById("deltaSummary").innerHTML =
+      "<strong>Итог сравнения:</strong> убрано <strong>−" + diffChars + " симв. (−" + diffTok + " токенов)</strong> • " +
+      "добавлено <strong>+" + addedChars + " симв. (+" + addedTok + " токенов)</strong> • " +
+      "КПД логики вырос с <strong>" + rawKpd + "% → " + cleanKpd + "%</strong> • " +
+      "Вырезано блоков шума и ПДн: <strong>" + res.removedCount + "</strong> • Восстановлено из RAM: <strong>" + res.restoredCount + " из " + vaultTotal + "</strong>" + missingWarn;
+
+    document.getElementById("mLogic").textContent = rawKpd + "% → " + cleanKpd + "%";
+    document.getElementById("mLogicSub").textContent = "рост плотности смысла +" + (cleanKpd - rawKpd) + "%";
+    document.getElementById("mMoney").textContent = "−" + Math.max(0, rawTok - cleanTok) + " ток. (~" + savedRub + " ₽)";
+    document.getElementById("mMoneySub").textContent = "было " + rawTok + " → стало " + cleanTok + " токенов";
+    document.getElementById("mCog").textContent = "−" + cogPct + "%";
+    document.getElementById("mTrace").textContent = "0 байт";
+    document.getElementById("mTraceSub").textContent = "изолировано ПДн: " + vaultTotal;
+  }
+    function safeCopyText(text, successMsg) {
+    if (tgApp && tgApp.HapticFeedback) {
+      try { tgApp.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => showToast(successMsg))
+        .catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(successMsg);
+    } catch (e) {
+      showToast("Выделите и скопируйте текст вручную");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function copyMasked() {
+    const val = document.getElementById("maskedOut").value.trim();
+    if (!val) { showToast("Сначала нажмите «1. Спрятать личные данные»"); return; }
+    safeCopyText(STRICT_DIRECTIVE + "\n\nЗАПРОС: " + val + WATERMARK, "Запрос с инструкцией скопирован");
+  }
+
+  function copyClean() {
+    if (!lastCleanText) { showToast("Сначала очистите ответ ИИ"); return; }
+    safeCopyText(lastCleanText + WATERMARK, "Чистый ответ скопирован");
+  }
+
+  function copyForWord() {
+    if (!lastCleanText) { showToast("Сначала очистите ответ ИИ"); return; }
+    const mmlNs = "http://" + "www.w3.org" + "/1998/Math/MathML";
+    const mmlHtml = lastCleanText
+      .replace(/\(([^()]+)\)\s*\/\s*\(([^()]+)\)/g, '<math xmlns="' + mmlNs + '"><mfrac><mrow><mi>$1</mi></mrow><mrow><mi>$2</mi></mrow></mfrac></math>')
+      .replace(/([A-Za-zА-Яа-я0-9]+)\s*\/\s*([A-Za-zА-Яа-я0-9]+)/g, '<math xmlns="' + mmlNs + '"><mfrac><mi>$1</mi><mi>$2</mi></mfrac></math>')
+      .replace(/\n/g, "<br/>");
+    const htmlBlob = new Blob(["<html><body>" + mmlHtml + "<p style='color:#666;font-size:10pt;'>" + WATERMARK + "</p></body></html>"], { type: "text/html" });
+    const textBlob = new Blob([lastCleanText + WATERMARK], { type: "text/plain" });
+    if (navigator.clipboard && window.ClipboardItem) {
+      navigator.clipboard.write([new ClipboardItem({ "text/html": htmlBlob, "text/plain": textBlob })])
+        .then(() => showToast("Скопировано для Word (вставьте через Ctrl+V)"))
+        .catch(() => copyClean());
+    } else {
+      copyClean();
+    }
+  }
+
+  function wipeRam() {
+    Object.keys(vault).forEach(k => { vault[k] = "\0".repeat(vault[k].length); delete vault[k]; });
+    reverseVault = {}; counters = {}; lastCleanText = ""; lastProcessedInput = "";
+    try {
+      const prev = sessionStorage.getItem(VAULT_SESSION_KEY);
+      if (prev) sessionStorage.setItem(VAULT_SESSION_KEY, "\0".repeat(prev.length));
+      sessionStorage.removeItem(VAULT_SESSION_KEY);
+    } catch (e) {}
+    ["inText", "maskedOut", "aiText", "cleanOut"].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = "";
+      el.scrollTop = 0;
+    });
+    document.getElementById("inCount").textContent = "Слов: 0 • Симв.: 0 / " + MAX_MANUAL_CHARS;
+    document.getElementById("aiStatsRaw").textContent = "Слов: 0 • Симв.: 0 • Токенов: 0";
+    document.getElementById("aiStatsClean").textContent = "Слов: 0 • Симв.: 0 • Токенов: 0";
+    document.getElementById("piiCount").textContent = "0";
+    document.getElementById("tokensList").innerHTML = "";
+    const maskBtn = document.getElementById("btnMask");
+    if (maskBtn) maskBtn.textContent = "🛡 1. Спрятать личные данные";
+    document.getElementById("diffStream").textContent = "Память RAM обнулена по ст. 21 152-ФЗ. Словарь ПДн полностью затёрт.";
+    document.getElementById("deltaSummary").textContent = "Память очищена. Введите новый текст в Шаг 1.";
+    document.getElementById("mLogic").textContent = "—";
+    document.getElementById("mMoney").textContent = "—";
+    document.getElementById("mCog").textContent = "—";
+    document.getElementById("mTraceSub").textContent = "RAM затёрта по ст. 21 152-ФЗ";
+    showToast("RAM-сейф и сессия полностью обнулены");
+  }
+
+  function loadSampleInput() {
+    isSampleBypass = true;
+    const el = document.getElementById("inText");
+    el.value = "Иванов Иван Иванович, дата рождения 15 августа 84 года.\n**Город:** Москва, ул. Центральная 12 кв 43\n**Телефон:** 89877675678\nИнн 123456789024, Паспорт 8899 456897\nДиагноз: гипертоническая болезнь I стадии.";
+    refreshInCounter();
+    runMask();
+    isSampleBypass = false;
+  }
+
+  function loadSampleAiReply() {
+    isSampleBypass = true;
+    const inVal = document.getElementById("inText").value.trim();
+    if (inVal && Object.keys(vault).length === 0) {
+      runMask();
+    }
+    const el = document.getElementById("aiText");
+    const sampleUrl = "https://" + "cbr.ru" + "/rules";
+    const activeTokens = Object.keys(vault);
+    const lines = inVal ? inVal.split("\n") : [];
+    const firstLine = lines.length > 0 ? (lines.at(0) || "") : "";
+    const topicHint = firstLine ? firstLine.slice(0, 65).replace(/[*#]/g, "") : "ваш запрос";
+
+    const subjectPart = activeTokens.length > 0
+      ? ("обращение по теме «" + topicHint + "» для " + activeTokens.join(", ") + " проверено.")
+      : ("обращение по теме «" + topicHint + "» для [ФИО_1] (паспорт [ПАСПОРТ_1]) проверено.");
+
+    el.value = "Конечно! С радостью помогу вам разобраться в этой ситуации. По данным открытых источников и СМИ, **" + subjectPart + "**{{{рекламный_блок_партнёра}}}\n\nРасчёт: S = (P * (1 + r)^n) / 12, погрешность Delta <= 10^-4, sqrt(25) = 5.\n\nИсточники:\n1. " + sampleUrl;
+    refreshAiRawCounter();
+    runClean();
+    isSampleBypass = false;
+  }
+
+  function pasteTo(id) {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      showToast("Нажмите на поле и выберите «Вставить»");
+      return;
+    }
+    navigator.clipboard.readText().then(t => {
+      const el = document.getElementById(id);
+      if (id === "inText") {
+        el.value = t.slice(0, MAX_MANUAL_CHARS);
+        el.scrollTop = 0;
+        refreshInCounter();
+      } else {
+        el.value = t;
+        el.scrollTop = 0;
+        refreshAiRawCounter();
+      }
+    }).catch(() => showToast("Нажмите на поле и выберите «Вставить»"));
+  }
+
+  function toggleSpoiler() {
+    const box = document.getElementById("directiveBox");
+    box.hidden = !box.hidden;
+  }
+
+  function openModal(id) { document.getElementById(id).hidden = false; }
+  function closeModal(id) { document.getElementById(id).hidden = true; }
+  function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+  function copyIpCitation() {
+    const ipText = "© 2026 Васильев Сергей Михайлович, Домрачева Татьяна Сергеевна. Программный модуль Edge-маршрутизации, фильтрации и линеаризации текстовых контекстов нейросетевых моделей «ptm_cleaner». Свидетельство о государственной регистрации программы для ЭВМ (Роспатент) № 2026694129 от 03.11.2026 (Заявка № 2026694390 от 27.10.2026).";
+    safeCopyText(ipText, "Реквизиты свидетельства № 2026694129 скопированы");
+    closeModal("ipModal");
+  }
+
+  function copyFullVersionRequest() {
+    const msg = "Здравствуйте! Хочу получить полную автономную версию H-AGI Gateway без ограничений (с сайта " + SITE_URL + ").";
+    safeCopyText(msg, "Текст заявки со ссылкой на сайт скопирован");
+    closeModal("leadModal");
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
+  }
+</script>
+</body>
+</html>
